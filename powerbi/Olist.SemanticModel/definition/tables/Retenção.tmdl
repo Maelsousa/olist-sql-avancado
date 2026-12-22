@@ -1,0 +1,33 @@
+table Retenção
+	lineageTag: 0826eeec-812e-5ebc-97e1-748609979c42
+
+	column 'Cliente Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f34ce501-374f-54c7-80b5-452bf597496e
+		summarizeBy: none
+		sourceColumn: cliente_key
+
+	column Coorte
+		dataType: dateTime
+		formatString: mmm/yy
+		lineageTag: 4708b1d0-193d-523b-bfdf-a477141b9a27
+		summarizeBy: none
+		sourceColumn: coorte
+
+	column 'Meses Depois'
+		dataType: int64
+		formatString: 0
+		lineageTag: c72d6fb5-6582-5b19-b720-24397d9569ac
+		summarizeBy: none
+		sourceColumn: mes_n
+
+	partition Retenção = m
+		mode: import
+		source =
+				let
+				    Fonte = PostgreSQL.Database(Servidor, Banco),
+				    Dados = Fonte{[Schema="bi", Item="retencao"]}[Data]
+				in
+				    Dados

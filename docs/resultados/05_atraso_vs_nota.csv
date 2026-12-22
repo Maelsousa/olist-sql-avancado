@@ -1,0 +1,5 @@
+delay,orders,orders_pct,avg_score,score_1_pct,median_delivery_days
+1. no prazo,89443,93.3,4.29,6.6,9.8
+2. 1 a 3 dias,1852,1.9,3.29,25.1,24.0
+3. 4 a 7 dias,1748,1.8,2.10,58.6,28.2
+4. mais de 7 dias,2781,2.9,1.70,69.8,40.6

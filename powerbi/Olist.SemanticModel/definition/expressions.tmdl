@@ -1,0 +1,5 @@
+expression Servidor = "localhost:5433" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 0d2ab27e-5481-5a67-953a-86b7c7ac1a05
+
+expression Banco = "olist" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: afa21cd7-bca6-5341-b110-e6f3ce764179

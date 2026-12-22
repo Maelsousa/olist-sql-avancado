@@ -1,0 +1,42 @@
+table Itens
+	lineageTag: d98e5d78-543f-5951-8958-3d1a6c80b6fc
+
+	column 'Cliente Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b90f39a5-8699-5819-aa39-48cf9fe74f97
+		summarizeBy: none
+		sourceColumn: cliente_key
+
+	column 'Produto Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 097a69ba-9351-5d9d-9316-9c88ed24fa51
+		summarizeBy: none
+		sourceColumn: produto_key
+
+	column 'Data Compra'
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: fbd3f423-ae17-5e08-aada-59cdc15c3975
+		summarizeBy: none
+		sourceColumn: data_compra
+
+	column Valor
+		dataType: decimal
+		isHidden
+		lineageTag: 31487130-7c8a-5a7d-afcd-6709c02ae47a
+		summarizeBy: none
+		sourceColumn: valor
+
+	partition Itens = m
+		mode: import
+		source =
+				let
+				    Fonte = PostgreSQL.Database(Servidor, Banco),
+				    Dados = Fonte{[Schema="bi", Item="itens"]}[Data]
+				in
+				    Dados

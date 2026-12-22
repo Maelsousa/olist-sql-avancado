@@ -1,0 +1,23 @@
+relationship 1742eaf5-d703-5a3e-b491-36d4b02c03ad
+	fromColumn: Pedidos.'Data Compra'
+	toColumn: Calendário.Data
+
+relationship a612f885-1780-5706-bf43-3d2b331342a5
+	fromColumn: Itens.'Data Compra'
+	toColumn: Calendário.Data
+
+relationship 8bd58243-2bd8-5dea-bcda-dde39b42174f
+	fromColumn: Pedidos.'Cliente Key'
+	toColumn: Clientes.'Cliente Key'
+
+relationship 9fdd4a91-4e34-56c9-95b0-89bbc3df89ef
+	fromColumn: Itens.'Cliente Key'
+	toColumn: Clientes.'Cliente Key'
+
+relationship a115bd60-498b-51f8-95fe-d5c790c0e06a
+	fromColumn: Itens.'Produto Key'
+	toColumn: Produtos.'Produto Key'
+
+relationship d69a8b74-c177-5db9-9a49-9e5cd09f291e
+	fromColumn: Retenção.'Cliente Key'
+	toColumn: Clientes.'Cliente Key'

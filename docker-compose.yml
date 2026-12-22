@@ -1,0 +1,24 @@
+name: olist-sql
+services:
+  db:
+    image: postgres:17
+    container_name: olist-sql-db
+    environment:
+      POSTGRES_USER: olist
+      POSTGRES_DB: olist
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-olist_dev}
+    command: ["postgres", "-c", "shared_buffers=256MB"]
+    shm_size: 256mb
+    ports:
+      - "127.0.0.1:5433:5432"   # só acessível desta máquina
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./sql:/sql:ro
+      - ./data/raw:/data:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U olist -d olist"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  pgdata:

@@ -1,0 +1,94 @@
+table Medidas
+	lineageTag: 2305185d-f0ab-5c63-bf44-2153d4937d2e
+
+	/// Soma do preço dos itens, sem frete, em pedidos não cancelados nem indisponíveis
+	measure Receita = SUM ( Itens[Valor] )
+		formatString: "R$ "#,0
+		displayFolder: Vendas
+		lineageTag: b2eed971-07b3-55ee-b7ce-a397ab90b7c7
+
+	/// Pedidos com venda válida
+	measure 'Pedidos Vendidos' = CALCULATE ( COUNTROWS ( Pedidos ), Pedidos[Venda Válida] = TRUE () )
+		formatString: #,0
+		displayFolder: Vendas
+		lineageTag: 78372531-f80f-5f62-b03d-22456c83396e
+
+	/// Receita por pedido vendido
+	measure 'Ticket Médio' = DIVIDE ( [Receita], [Pedidos Vendidos] )
+		formatString: "R$ "#,0.00
+		displayFolder: Vendas
+		lineageTag: 84f89a5d-78bc-530f-9bc8-6b980aef96fb
+
+	/// Média da receita do mês e dos dois anteriores; vazia enquanto não há três meses
+	measure 'Receita Média Móvel 3M' =
+			VAR Periodo = DATESINPERIOD ( 'Calendário'[Data], MAX ( 'Calendário'[Data] ), -3, MONTH )
+			VAR Meses = CALCULATE ( COUNTROWS ( FILTER ( VALUES ( 'Calendário'[Mês] ), [Receita] > 0 ) ), Periodo )
+			RETURN
+				IF ( NOT ISBLANK ( [Receita] ) && Meses = 3, DIVIDE ( CALCULATE ( [Receita], Periodo ), 3 ) )
+		formatString: "R$ "#,0
+		displayFolder: Vendas
+		lineageTag: 32d00443-ce0e-507e-a3be-66101989348f
+
+	/// Pedidos entregues com data de entrega registrada
+	measure 'Pedidos Entregues' = CALCULATE ( COUNTROWS ( Pedidos ), Pedidos[Entregue] = TRUE () )
+		formatString: #,0
+		displayFolder: Entrega
+		lineageTag: e525e587-3486-55d2-b6ad-b8ef5df9ec86
+
+	/// Entregas feitas depois da data prometida
+	measure '% Entregas com Atraso' = DIVIDE ( CALCULATE ( [Pedidos Entregues], Pedidos[Atrasado] = TRUE () ), [Pedidos Entregues] )
+		formatString: 0.0%
+		displayFolder: Entrega
+		lineageTag: 5501ed7c-736e-5faf-ad84-414303f85323
+
+	/// Metade dos pedidos chega em até este número de dias
+	measure 'Dias até a Entrega (mediana)' = CALCULATE ( MEDIAN ( Pedidos[Dias Entrega] ), Pedidos[Entregue] = TRUE () )
+		formatString: 0.0
+		displayFolder: Entrega
+		lineageTag: b67e9d70-aca1-56ca-9316-befc2b6d76fb
+
+	/// Média da avaliação (1 a 5) dos pedidos entregues
+	measure 'Nota Média' = CALCULATE ( AVERAGE ( Pedidos[Nota] ), Pedidos[Entregue] = TRUE () )
+		formatString: 0.00
+		displayFolder: Entrega
+		lineageTag: 22d89d05-5552-5b99-8fdd-1643719666ad
+
+	/// Clientes que compraram pela primeira vez no mês
+	measure 'Clientes da Coorte' = CALCULATE ( COUNTROWS ( 'Retenção' ), REMOVEFILTERS ( 'Retenção'[Meses Depois] ), 'Retenção'[Meses Depois] = 0 )
+		formatString: #,0
+		displayFolder: Retenção
+		lineageTag: ca2f1563-22ed-58b0-9a01-9cbad4ccbf72
+
+	/// Clientes que compraram de novo N meses após a primeira compra. Só conta coortes em que esse mês já foi observado
+	measure '% Retenção' =
+			VAR N = SELECTEDVALUE ( 'Retenção'[Meses Depois] )
+			VAR Base =
+				SUMX (
+					CALCULATETABLE ( VALUES ( 'Retenção'[Coorte] ), REMOVEFILTERS ( 'Retenção'[Meses Depois] ) ),
+					IF ( EDATE ( 'Retenção'[Coorte], N ) < DATE ( 2018, 9, 1 ), [Clientes da Coorte] )
+				)
+			RETURN
+				IF ( NOT ISBLANK ( N ) && Base > 0, DIVIDE ( COUNTROWS ( 'Retenção' ) + 0, Base ) )
+		formatString: 0.00%
+		displayFolder: Retenção
+		lineageTag: 3c9bb44b-52f5-5758-93a8-8c1d8fccafa1
+
+	/// Clientes que compraram em mais de um mês, sobre o total de clientes
+	measure '% Clientes que Voltaram' =
+			VAR Voltaram = CALCULATE ( DISTINCTCOUNT ( 'Retenção'[Cliente Key] ), 'Retenção'[Meses Depois] > 0 )
+			RETURN
+				DIVIDE ( Voltaram, DISTINCTCOUNT ( 'Retenção'[Cliente Key] ) )
+		formatString: 0.0%
+		displayFolder: Retenção
+		lineageTag: 4b0e019c-7b6e-545f-be7b-c2fb9fdbfaef
+
+	column Vazio
+		dataType: string
+		isHidden
+		lineageTag: 25a11d39-4e61-5872-90e7-036ab9d0c71c
+		summarizeBy: none
+		sourceColumn: Vazio
+
+	partition Medidas = m
+		mode: import
+		source = #table(type table [Vazio = text], {})

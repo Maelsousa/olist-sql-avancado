@@ -1,0 +1,85 @@
+table Pedidos
+	lineageTag: 211f582e-0efc-58b4-b30d-89ef61e42737
+
+	column 'Cliente Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7c0e21d1-6327-5100-b5bd-c510f050be94
+		summarizeBy: none
+		sourceColumn: cliente_key
+
+	column 'Data Compra'
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: fce3ba7c-1123-57a2-a2fc-c6b9acb4da84
+		summarizeBy: none
+		sourceColumn: data_compra
+
+	column 'Valor Itens'
+		dataType: decimal
+		isHidden
+		lineageTag: 10a38fe2-c6e3-5aee-9907-1a74e176fcfd
+		summarizeBy: none
+		sourceColumn: valor_itens
+
+	column 'Venda Válida'
+		dataType: boolean
+		isHidden
+		lineageTag: 3ed540cb-05cd-5373-b13e-7cdc96188ecd
+		summarizeBy: none
+		sourceColumn: venda_valida
+
+	column Entregue
+		dataType: boolean
+		isHidden
+		lineageTag: 603324c3-afd3-5300-8735-aa524c6113a4
+		summarizeBy: none
+		sourceColumn: entregue
+
+	column Atrasado
+		dataType: boolean
+		isHidden
+		lineageTag: 15b97b86-319d-5ccc-8fe0-829294cde00c
+		summarizeBy: none
+		sourceColumn: atrasado
+
+	column 'Dias Entrega'
+		dataType: double
+		isHidden
+		lineageTag: 0754b177-5361-5ca5-a595-c56d008282b1
+		summarizeBy: none
+		sourceColumn: dias_entrega
+
+	column Nota
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a69d793a-d1d4-5f21-adb0-0b1220dc8e1d
+		summarizeBy: none
+		sourceColumn: nota
+
+	column 'Faixa de Atraso'
+		dataType: string
+		lineageTag: 8a01b730-4e16-584d-8285-7ed9250f7273
+		summarizeBy: none
+		sourceColumn: faixa_atraso
+		sortByColumn: 'Faixa Ordem'
+
+	column 'Faixa Ordem'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b091164a-3a0d-504b-9840-58e47d09b38f
+		summarizeBy: none
+		sourceColumn: faixa_ordem
+
+	partition Pedidos = m
+		mode: import
+		source =
+				let
+				    Fonte = PostgreSQL.Database(Servidor, Banco),
+				    Dados = Fonte{[Schema="bi", Item="pedidos"]}[Data]
+				in
+				    Dados

@@ -1,0 +1,26 @@
+table Produtos
+	lineageTag: ac81ced2-ff4a-5eb3-a487-5dfc2cf10871
+
+	column 'Produto Key'
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: 9b7c99ff-e4b3-5660-9727-b12e2830048f
+		summarizeBy: none
+		sourceColumn: produto_key
+
+	column Categoria
+		dataType: string
+		lineageTag: f9bf31b3-f4a4-5e7b-ad33-16518c00ef36
+		summarizeBy: none
+		sourceColumn: categoria
+
+	partition Produtos = m
+		mode: import
+		source =
+				let
+				    Fonte = PostgreSQL.Database(Servidor, Banco),
+				    Dados = Fonte{[Schema="bi", Item="produtos"]}[Data]
+				in
+				    Dados

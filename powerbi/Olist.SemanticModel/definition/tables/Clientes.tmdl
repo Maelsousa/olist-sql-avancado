@@ -1,0 +1,27 @@
+table Clientes
+	lineageTag: da3c7c79-88d0-54ca-9224-c2a1e5828e89
+
+	column 'Cliente Key'
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: aa565d1d-2499-5232-9526-d55aa5019b2b
+		summarizeBy: none
+		sourceColumn: cliente_key
+
+	column UF
+		dataType: string
+		dataCategory: StateOrProvince
+		lineageTag: 3da91346-6171-56be-927e-2c4648f17016
+		summarizeBy: none
+		sourceColumn: uf
+
+	partition Clientes = m
+		mode: import
+		source =
+				let
+				    Fonte = PostgreSQL.Database(Servidor, Banco),
+				    Dados = Fonte{[Schema="bi", Item="clientes"]}[Data]
+				in
+				    Dados

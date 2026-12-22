@@ -1,0 +1,34 @@
+table Calendário
+	lineageTag: d23626db-da8a-54bd-a301-daf9001e2d68
+	dataCategory: Time
+
+	column Data
+		dataType: dateTime
+		isKey
+		formatString: dd/mm/yyyy
+		lineageTag: 2d70eaec-4ff4-5793-88e1-6634b3129ac6
+		summarizeBy: none
+		sourceColumn: data
+
+	column Ano
+		dataType: int64
+		formatString: 0
+		lineageTag: 8d916e8e-bc32-56df-937d-8a581770a1c6
+		summarizeBy: none
+		sourceColumn: ano
+
+	column Mês
+		dataType: dateTime
+		formatString: mmm/yy
+		lineageTag: 0d373ddc-e247-5c19-868c-5b92e75ed756
+		summarizeBy: none
+		sourceColumn: mes
+
+	partition Calendário = m
+		mode: import
+		source =
+				let
+				    Fonte = PostgreSQL.Database(Servidor, Banco),
+				    Dados = Fonte{[Schema="bi", Item="calendario"]}[Data]
+				in
+				    Dados
