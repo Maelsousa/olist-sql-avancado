@@ -70,6 +70,24 @@
                   "Value": "true"
                 }
               }
+            },
+            "labelPosition": {
+              "expr": {
+                "Literal": {
+                  "Value": "'OutsideEnd'"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1B2B34'"
+                    }
+                  }
+                }
+              }
             }
           }
         }
@@ -110,6 +128,13 @@
                   "Value": "15D"
                 }
               }
+            },
+            "innerPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "35D"
+                }
+              }
             }
           }
         }
@@ -133,6 +158,24 @@
                   "Value": "'10 estados com maior receita'"
                 }
               }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "13D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1B2B34'"
+                    }
+                  }
+                }
+              }
             }
           }
         }
@@ -149,15 +192,39 @@
             }
           }
         }
+      ],
+      "border": [
+        {
+          "properties": {
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#DDE5EA'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            }
+          }
+        }
       ]
     }
   },
   "position": {
-    "x": 650,
-    "y": 414,
-    "width": 610,
-    "height": 292,
-    "z": 0,
+    "x": 648,
+    "y": 424,
+    "width": 612,
+    "height": 284,
+    "z": 1000,
     "tabOrder": 0
   },
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
