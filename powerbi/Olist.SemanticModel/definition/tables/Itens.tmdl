@@ -25,6 +25,8 @@ table Itens
 		summarizeBy: none
 		sourceColumn: data_compra
 
+		annotation UnderlyingDateTimeDataType = Date
+
 	column Valor
 		dataType: decimal
 		isHidden
@@ -37,6 +39,9 @@ table Itens
 		source =
 				let
 				    Fonte = PostgreSQL.Database(Servidor, Banco),
-				    Dados = Fonte{[Schema="bi", Item="itens"]}[Data]
+				    Dados = Fonte{[Schema="bi", Item="itens"]}[Data],
+				    // Sem o tipo explícito, o numeric do PostgreSQL chega como número aproximado (double).
+				    Tipos = Table.TransformColumnTypes(Dados, {{"valor", Currency.Type}})
 				in
-				    Dados
+				    Tipos
+

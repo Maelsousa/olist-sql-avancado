@@ -93,11 +93,11 @@ O dataset é uma foto final, sem histórico de mudanças. O projeto **simula** e
 
 ## Testes automáticos
 
-`python scripts/testar.py` roda 85 testes e termina com erro se algum falhar:
+`python scripts/testar.py` roda 86 testes e termina com erro se algum falhar:
 
 - **Carga (5):** contagens e valores iguais aos da origem, estado final dos pedidos, reexecução sem efeito e carga incremental idêntica à recarga completa.
 - **Qualidade dos dados (27):** valores inválidos, registros órfãos, meses faltando e incoerências entre tabelas. Nota, datas, pagamento, categoria e cliente são refeitos a partir da origem, sem passar pela carga.
-- **Painel (53):** cada medida DAX comparada com o SQL, no total e com os filtros de cada página. Uma medida nova sem teste também é falha.
+- **Painel (54):** cada medida DAX comparada com o SQL, no total e com os filtros de cada página, e valores em reais guardados em decimal exato. Uma medida nova sem teste também é falha.
 
 A parte do painel precisa do `Olist.pbip` aberto no Power BI Desktop, no Windows. Sem ele, o resultado é "não testado", nunca "passou".
 

@@ -64,6 +64,7 @@ MEDIDAS = {
 }
 RET = ["Clientes da Coorte", "% Clientes que Voltaram", "% Retenção"]
 MM = "Receita Média Móvel 3M"
+DINHEIRO = {("Itens", "Valor"), ("Pedidos", "Valor Itens")}
 FAIXA = ["Pedidos Entregues", "Nota Média"]
 FILTROS = {"sem filtro": [], "por ano": ["ano"], "por estado": ["uf"], "por ano e estado": ["ano", "uf"], "por mês": ["mes"]}
 SQL_COL = {"ano": "extract(year FROM o.purchase_date)::int", "uf": "c.state", "mes": "date_trunc('month', o.purchase_date)::date"}
@@ -134,6 +135,15 @@ def medidas_do_arquivo():
     return {k: re.sub(r"\s|```", "", v) for k, v in out.items()}
 
 
+def tipos_do_arquivo():
+    """Tipo gravado no projeto para cada coluna de dinheiro."""
+    out = {}
+    for t, c in DINHEIRO:
+        m = re.search(rf"^\tcolumn '?{c}'?\s*\n(?:\t\t.*\n)*?\t\tdataType: (\w+)", (TMDL.parent / f"{t}.tmdl").read_text(encoding="utf-8"), re.M)
+        out[t, c] = m[1] if m else "não encontrada"
+    return out
+
+
 def testar_painel(prefixo_dax=""):
     arquivo = medidas_do_arquivo()
     cobertas = set(MEDIDAS) | set(RET) | {MM}
@@ -154,11 +164,20 @@ def testar_painel(prefixo_dax=""):
     q["ret_uf_celula"] = dax_dim(["uf", "'Retenção'[Coorte]", "'Retenção'[Meses Depois]"], RET[2:])
     q = {k: prefixo_dax + v for k, v in q.items()}
     q["modelo"] = "SELECT [Name], [Expression] FROM $SYSTEM.TMSCHEMA_MEASURES"
+    q["tabelas"] = "SELECT [ID], [Name] FROM $SYSTEM.TMSCHEMA_TABLES"
+    q["colunas"] = "SELECT [TableID], [ExplicitName], [ExplicitDataType] FROM $SYSTEM.TMSCHEMA_COLUMNS"
     dax = consultar_dax(q)
 
     aberto = {n: re.sub(r"\s", "", e) for n, e in dax["modelo"]}
     dif = sorted(k for k in arquivo.keys() | aberto.keys() if arquivo.get(k) != aberto.get(k))
     out.append(("medidas abertas no Power BI iguais às do arquivo", f"diferentes: {dif}" if dif else None))
+
+    # Dinheiro em decimal exato (código 10 no modelo), nunca em double: o Power BI já trocou o tipo sozinho ao salvar.
+    tabelas = dict(dax["tabelas"])
+    aberto = {(tabelas.get(t), c): "decimal" if tipo == 10 else f"código {tipo}" for t, c, tipo in dax["colunas"]}
+    erros = [f"{t}[{c}] no {onde}: {tipos.get((t, c), 'não encontrada')}" for onde, tipos in (("arquivo", tipos_do_arquivo()), ("Power BI", aberto))
+             for t, c in sorted(DINHEIRO) if tipos.get((t, c)) != "decimal"]
+    out.append(("colunas de dinheiro em decimal exato", "; ".join(erros) or None))
 
     linhas = lambda sql: [[v if v != "" else None for v in l.values()] for l in tabela(sql)]
     base = "FROM dw.fact_orders o JOIN dw.dim_customer c USING (customer_key) WHERE o." + PERIODO.replace("AND purchase", "AND o.purchase")
