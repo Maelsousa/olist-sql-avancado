@@ -14,7 +14,7 @@ A carga usa os dados reais. As consultas usam uma base sintética de 2,25 milhõ
 ## O que os dados mostram
 
 - **Quase ninguém volta.** Em nenhuma coorte mensal mais de 0,71% dos clientes compraram de novo no mês seguinte. O crescimento veio de clientes novos.
-- **Atraso e nota baixa andam juntos.** Pedidos no prazo têm nota média 4,29; com mais de 7 dias de atraso, 1,70, e 69,8% deles recebem nota 1.
+- **Atraso e nota baixa andam juntos.** Pedidos no prazo têm nota média de 4,29; com mais de 7 dias de atraso, 1,70, e 69,8% deles recebem nota 1.
 - **A receita é concentrada.** 17,7% dos vendedores geram 80% da receita.
 - **O crescimento parou em 2018.** A receita mensal foi de R$ 120 mil em janeiro para R$ 742 mil em dezembro de 2017, com pico de R$ 1,0 milhão em novembro, e ficou entre R$ 838 mil e R$ 994 mil por mês de janeiro a agosto de 2018.
 
@@ -76,7 +76,7 @@ erDiagram
 Decisões que mudam o resultado:
 
 - **Cliente é `customer_unique_id`.** Na origem, `customer_id` é novo a cada pedido; usá-lo faria a retenção dar zero.
-- **Dois fatos, dois grãos.** Pagamento e avaliação são do pedido; preço e produto são do item. Juntar tudo em uma tabela duplicaria valores.
+- **Duas tabelas fato, dois grãos.** Pagamento e avaliação são do pedido; preço e produto são do item. Juntar tudo em uma tabela duplicaria valores.
 - **Pré-agregação antes do join.** Itens e pagamentos são somados por pedido antes de se encontrarem, para um não multiplicar o outro.
 - **Uma avaliação por pedido.** 547 pedidos têm mais de uma; vale a última respondida.
 
@@ -95,7 +95,7 @@ O dataset é uma foto final, sem histórico de mudanças. O projeto **simula** e
 
 `python scripts/testar.py` roda 85 testes e termina com erro se algum falhar:
 
-- **Carga (5):** contagens e valores iguais aos da origem, estado final dos pedidos, reexecução sem efeito, e carga incremental idêntica à recarga completa.
+- **Carga (5):** contagens e valores iguais aos da origem, estado final dos pedidos, reexecução sem efeito e carga incremental idêntica à recarga completa.
 - **Qualidade dos dados (27):** valores inválidos, registros órfãos, meses faltando e incoerências entre tabelas. Nota, datas, pagamento, categoria e cliente são refeitos a partir da origem, sem passar pela carga.
 - **Painel (53):** cada medida DAX comparada com o SQL, no total e com os filtros de cada página. Uma medida nova sem teste também é falha.
 
@@ -119,7 +119,7 @@ A parte do painel precisa do `Olist.pbip` aberto no Power BI Desktop, no Windows
 
 Três páginas sobre o mesmo modelo: vendas, [retenção](docs/painel/retencao.png) e [entrega](docs/painel/entrega.png). O painel lê views do schema `bi`, que já trazem as regras de negócio, então os números são os mesmos do SQL. Está em formato PBIP, com medidas DAX e páginas em texto, para as mudanças aparecerem no Git.
 
-Para abrir, rode `build` e abra [powerbi/Olist.pbip](powerbi/Olist.pbip) no Power BI Desktop. Os dados não vão no arquivo: clique em Atualizar e entre com usuário e senha do banco.
+Para abrir, rode `build` e abra [powerbi/Olist.pbip](powerbi/Olist.pbip) no Power BI Desktop. Os dados não vão no arquivo: clique em Atualizar e entre com o usuário e a senha do banco.
 
 O painel cobre só os meses completos (jan/2017 a ago/2018).
 
@@ -139,7 +139,7 @@ Para abrir no DBeaver ou no Power BI: servidor `localhost`, porta `5433`, banco 
 
 ## Limites
 
-- A base vai de setembro de 2016 a outubro de 2018, mas só janeiro de 2017 a agosto de 2018 tem meses completos. As análises mensais usam esse intervalo.
+- A base vai de setembro de 2016 a outubro de 2018, mas só o período de janeiro de 2017 a agosto de 2018 tem meses completos. As análises mensais usam esse intervalo.
 - `dim_customer` guarda só o endereço mais recente (SCD tipo 1). Afeta 250 das 96.096 pessoas, que compraram com mais de um CEP.
 - Itens mais frete diferem do valor pago em mais de R$ 0,05 em 260 pedidos na origem. O modelo mantém os dois valores, sem corrigir.
 - A relação entre atraso e nota é uma associação; os dados não provam a causa.
